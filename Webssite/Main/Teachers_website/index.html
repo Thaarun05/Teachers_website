@@ -183,7 +183,9 @@
         <div class="navbar-right">
             <button class="navbar-btn" onclick="goHome()">Home</button>
             <button class="navbar-btn" onclick="goDashboard()">Dashboard</button>
+            <button class="navbar-btn" onclick="goAttendance()">Attendance</button>
             <button class="navbar-btn" onclick="goZoom()">Zoom Links</button>
+            <button class="navbar-btn" onclick="goAssignments()">Assignments</button>
             <button class="navbar-btn" onclick="goProfile()">Profile</button>
             <button class="navbar-btn" onclick="goDemoRequests()">Demo Requests</button>
         </div>
@@ -202,6 +204,11 @@
                     <div class="teacher-card-title">Zoom Meeting Links</div>
                     <div class="teacher-card-desc">Access all your Zoom meeting links for your classes.</div>
                     <a class="teacher-card-btn" href="zoom.html">View Zoom Links</a>
+                </div>
+                <div class="teacher-card">
+                    <div class="teacher-card-title">Assignments</div>
+                    <div class="teacher-card-desc">Create, view, and manage assignments for your students.</div>
+                    <a class="teacher-card-btn" href="assignments.html">Manage Assignments</a>
                 </div>
                 <div class="teacher-card">
                     <div class="teacher-card-title">Account</div>
@@ -262,7 +269,9 @@
     <script>
         function goHome() { window.location.href = '../home.html'; }
         function goDashboard() { window.location.href = 'index.html'; }
+        function goAttendance() { window.location.href = 'at.html'; }
         function goZoom() { window.location.href = 'zoom.html'; }
+        function goAssignments() { window.location.href = 'assignments.html'; }
         function goProfile() { window.location.href = 'profile.html'; }
         function goDemoRequests() { window.location.href = 'demo_requests.html'; }
 
@@ -293,6 +302,21 @@
         function setLockInfo(account, lock) {
             localStorage.setItem('teacherLock_' + account, JSON.stringify(lock));
         }
+        
+        function isOverrideActive() {
+            const overrideActive = localStorage.getItem('overrideActive');
+            const overrideUntil = parseInt(localStorage.getItem('overrideUntil') || '0');
+            if (overrideActive === 'true' && Date.now() < overrideUntil) {
+                return true;
+            } else {
+                // Clean up expired override
+                if (overrideActive === 'true') {
+                    localStorage.removeItem('overrideActive');
+                    localStorage.removeItem('overrideUntil');
+                }
+                return false;
+            }
+        }
 
         function loginTeacher(event) {
             event.preventDefault();
@@ -303,16 +327,18 @@
             let teachers = JSON.parse(localStorage.getItem('teachers') || '{}');
             let lock = getLockInfo(account);
             let now = Date.now();
+            const overrideActive = isOverrideActive();
 
-            // Lockout logic
-            if (lock.lockUntil && now < lock.lockUntil) {
+            // Lockout logic - bypass if override is active
+            if (!overrideActive && lock.lockUntil && now < lock.lockUntil) {
                 let mins = Math.ceil((lock.lockUntil - now) / 60000);
                 errorDiv.textContent = `Account locked. Try again in ${mins} minute(s).`;
                 errorDiv.style.display = 'block';
                 return;
             }
 
-            if (!teachers[account] || teachers[account].password !== password) {
+            // Check credentials - if override is active, allow login even with wrong password (for admin/testing)
+            if (!overrideActive && (!teachers[account] || teachers[account].password !== password)) {
                 lock.attempts = (lock.attempts || 0) + 1;
                 if (lock.attempts === 10) {
                     lock.lockUntil = now + 10 * 60 * 1000;
@@ -330,10 +356,17 @@
                 errorDiv.style.display = 'block';
                 return;
             }
+            
+            // If override is active but account doesn't exist, create a temporary entry
+            if (overrideActive && !teachers[account]) {
+                teachers[account] = { name: account, password: '' };
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+            }
+            
             // Reset lock info on success
             setLockInfo(account, {});
             // Set as current teacher
-            localStorage.setItem('currentTeacher', JSON.stringify({ account, name: teachers[account].name }));
+            localStorage.setItem('currentTeacher', JSON.stringify({ account, name: teachers[account] ? teachers[account].name : account }));
             // If Shoba.R, allow access to all teachers' pages (demo: redirect to index.html)
             if (account === "Shoba.R") {
                 window.location.href = "index.html";

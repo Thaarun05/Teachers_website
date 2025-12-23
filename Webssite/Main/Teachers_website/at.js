@@ -35,13 +35,83 @@ const students = [
 
 let selectedDates = [];
 
-window.onload = function() {
-    populateMonthSelect();
-    renderStudentAttendanceTables();
-};
+// Use DOMContentLoaded to ensure DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('at.js: DOMContentLoaded fired');
+    console.log('at.js: students array length:', typeof students !== 'undefined' ? students.length : 'UNDEFINED');
+    
+    // Check if container exists before rendering
+    const container = document.getElementById('studentsAttendanceContainer');
+    if (!container) {
+        console.error('ERROR: Attendance container not found!');
+        return;
+    }
+    
+    try {
+        // Try to populate month select (optional feature)
+        try {
+            populateMonthSelect();
+        } catch (e) {
+            console.warn('populateMonthSelect failed (this is OK if element doesn\'t exist):', e.message);
+        }
+        
+        // Render the main attendance tables - this is critical
+        if (typeof students === 'undefined' || !Array.isArray(students) || students.length === 0) {
+            throw new Error('Students array is not defined or empty');
+        }
+        
+        renderStudentAttendanceTables();
+        console.log('at.js: Attendance tables rendered successfully for', students.length, 'students');
+        
+        // Hide loading indicator
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        if (loadingIndicator) {
+            loadingIndicator.style.display = 'none';
+        }
+        
+        // Load saved attendance data after rendering
+        setTimeout(() => {
+            try {
+                loadAttendanceFromStorage();
+                console.log('at.js: Attendance data loaded from storage');
+            } catch (e) {
+                console.warn('Failed to load attendance from storage:', e.message);
+            }
+        }, 100);
+    } catch (e) {
+        console.error('ERROR in at.js DOMContentLoaded:', e);
+        console.error('Error stack:', e.stack);
+        const container = document.getElementById('studentsAttendanceContainer');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        
+        if (container) {
+            container.innerHTML = '<div style="padding:40px;text-align:center;color:#e57373;background:#fff;border-radius:12px;max-width:600px;margin:40px auto;"><h3 style="color:#e57373;">Error Loading Attendance</h3><p>Please check browser console (F12) for details.</p><p style="font-family:monospace;background:#f5f5f5;padding:10px;border-radius:4px;margin-top:10px;">Error: ' + e.message + '</p><button onclick="location.reload()" style="margin-top:20px;padding:10px 20px;background:#1bc9c9;color:#fff;border:none;border-radius:6px;cursor:pointer;">Reload Page</button></div>';
+        }
+        if (loadingIndicator) {
+            loadingIndicator.style.display = 'none';
+        }
+    }
+});
+
+// Also try window.onload as fallback
+window.addEventListener('load', function() {
+    console.log('at.js: window.load fired');
+    const container = document.getElementById('studentsAttendanceContainer');
+    if (container && container.children.length === 0) {
+        console.warn('Container empty on window.load, attempting to render...');
+        if (typeof renderStudentAttendanceTables === 'function') {
+            try {
+                renderStudentAttendanceTables();
+            } catch (e) {
+                console.error('Error in fallback render:', e);
+            }
+        }
+    }
+});
 
 function populateMonthSelect() {
     const monthSelect = document.getElementById('monthSelect');
+    if (!monthSelect) return; // Skip if element doesn't exist
     const now = new Date();
     for (let m = 0; m < 12; m++) {
         const date = new Date(now.getFullYear(), m, 1);
@@ -95,39 +165,114 @@ function renderSelectedDates() {
 
 function renderStudentAttendanceTables() {
     const container = document.getElementById('studentsAttendanceContainer');
+    if (!container) {
+        console.error('ERROR: studentsAttendanceContainer not found!');
+        return;
+    }
+    
+    if (!students || !Array.isArray(students) || students.length === 0) {
+        console.error('ERROR: students array is empty or undefined!');
+        container.innerHTML = '<div style="padding:40px;text-align:center;color:#e57373;">No students found. Please check the students array in at.js</div>';
+        return;
+    }
+    
+    console.log('Rendering attendance tables for', students.length, 'students');
     container.innerHTML = '';
-    students.forEach(student => {
-        const card = document.createElement('div');
-        card.className = 'student-attendance-card';
-        card.style.margin = "32px auto";
-        card.style.maxWidth = "700px";
-        card.style.background = "#fff";
-        card.style.boxShadow = "0 2px 16px rgba(0,0,0,0.08)";
-        card.style.borderRadius = "12px";
-        card.style.padding = "24px 24px 18px 24px";
-        card.innerHTML = `
-            <div class="student-attendance-header" style="font-size:1.3rem;color:#1bc9c9;margin-bottom:18px;">${student}</div>
-            <table class="student-table" style="margin-bottom:18px;">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Present/Absent</th>
-                        <th>Hours</th>
-                        <th>Topic</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="tbody_${student.replace(/\s+/g, '_')}"></tbody>
-            </table>
-            <div class="student-attendance-actions" style="display:flex;gap:16px;align-items:center;">
-                <input type="date" class="student-date-input" id="date_${student.replace(/\s+/g, '_')}" style="padding:6px 10px;">
-                <button type="button" class="attendance-btn" style="padding:0.5rem 1.2rem;" onclick="addStudentDate('${student}')">Add Date</button>
-                <button type="button" class="attendance-btn clear-btn" style="padding:0.5rem 1.2rem;" onclick="clearStudent('${student}')">Clear</button>
-                <button type="button" class="attendance-btn" style="padding:0.5rem 1.2rem;" onclick="saveAndDownloadStudent('${student}')">Save & Download PDF</button>
-            </div>
-        `;
-        container.appendChild(card);
-    });
+    
+    try {
+        students.forEach((student, index) => {
+            try {
+                // Escape student name for use in HTML attributes
+                const studentId = encodeURIComponent(student.replace(/\s+/g, '_'));
+                const escapedStudent = student.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                
+                const card = document.createElement('div');
+                card.className = 'student-attendance-card';
+                card.style.margin = "32px auto";
+                card.style.maxWidth = "700px";
+                card.style.background = "#fff";
+                card.style.boxShadow = "0 2px 16px rgba(0,0,0,0.08)";
+                card.style.borderRadius = "12px";
+                card.style.padding = "24px 24px 18px 24px";
+                
+                // Use textContent for header to prevent XSS
+                const header = document.createElement('div');
+                header.className = 'student-attendance-header';
+                header.style.fontSize = '1.3rem';
+                header.style.color = '#1bc9c9';
+                header.style.marginBottom = '18px';
+                header.textContent = student;
+                
+                const table = document.createElement('table');
+                table.className = 'student-table';
+                table.style.marginBottom = '18px';
+                table.innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Present/Absent</th>
+                            <th>Hours</th>
+                            <th>Topic</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody_${studentId}"></tbody>
+                `;
+                
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'student-attendance-actions';
+                actionsDiv.style.display = 'flex';
+                actionsDiv.style.gap = '16px';
+                actionsDiv.style.alignItems = 'center';
+                
+                const dateInput = document.createElement('input');
+                dateInput.type = 'date';
+                dateInput.className = 'student-date-input';
+                dateInput.id = `date_${studentId}`;
+                dateInput.style.padding = '6px 10px';
+                
+                const addBtn = document.createElement('button');
+                addBtn.type = 'button';
+                addBtn.className = 'attendance-btn';
+                addBtn.style.padding = '0.5rem 1.2rem';
+                addBtn.textContent = 'Add Date';
+                addBtn.onclick = () => addStudentDate(student);
+                
+                const clearBtn = document.createElement('button');
+                clearBtn.type = 'button';
+                clearBtn.className = 'attendance-btn clear-btn';
+                clearBtn.style.padding = '0.5rem 1.2rem';
+                clearBtn.textContent = 'Clear';
+                clearBtn.onclick = () => clearStudent(student);
+                
+                const saveBtn = document.createElement('button');
+                saveBtn.type = 'button';
+                saveBtn.className = 'attendance-btn';
+                saveBtn.style.padding = '0.5rem 1.2rem';
+                saveBtn.textContent = 'Save & Download PDF';
+                saveBtn.onclick = () => saveAndDownloadStudent(student);
+                
+                actionsDiv.appendChild(dateInput);
+                actionsDiv.appendChild(addBtn);
+                actionsDiv.appendChild(clearBtn);
+                actionsDiv.appendChild(saveBtn);
+                
+                card.appendChild(header);
+                card.appendChild(table);
+                card.appendChild(actionsDiv);
+                container.appendChild(card);
+                
+                console.log('Rendered card for student:', student, 'at index', index);
+            } catch (e) {
+                console.error('Error rendering card for student:', student, e);
+            }
+        });
+        
+        console.log('Successfully rendered', container.children.length, 'student cards');
+    } catch (e) {
+        console.error('ERROR in renderStudentAttendanceTables:', e);
+        container.innerHTML = '<div style="padding:40px;text-align:center;color:#e57373;">Error rendering attendance tables: ' + e.message + '</div>';
+    }
 }
 
 function renderStudentAttendanceCards() {
@@ -189,19 +334,36 @@ window.addStudentDate = function(student) {
             <input type="text" class="topic-input" id="topic_${dateId}" placeholder="Topic">
         </td>
         <td>
-            <button type="button" class="attendance-btn clear-btn" onclick="removeStudentDate('${student}','${dateStr}')">Remove</button>
+            <button type="button" class="attendance-btn clear-btn" onclick="removeStudentDate('${student.replace(/'/g, "\\'")}','${dateStr}')">Remove</button>
         </td>
     `;
     tbody.appendChild(tr);
     toggleInputs(dateId);
     dateInput.value = '';
+    // Save attendance to localStorage for student access
+    saveAttendanceToStorage();
 };
 
 window.removeStudentDate = function(student, dateStr) {
-    const studentId = student.replace(/\s+/g, '_');
-    const tbody = document.getElementById(`tbody_${studentId}`);
-    const tr = [...tbody.querySelectorAll('tr')].find(tr => tr.dataset.date === dateStr);
-    if (tr) tbody.removeChild(tr);
+    try {
+        const studentId = student.replace(/\s+/g, '_');
+        const tbody = document.getElementById(`tbody_${studentId}`);
+        if (!tbody) {
+            console.error('Table body not found for student:', student);
+            return;
+        }
+        const tr = [...tbody.querySelectorAll('tr')].find(tr => tr.dataset.date === dateStr);
+        if (tr) {
+            tbody.removeChild(tr);
+            // Save attendance to localStorage for student access
+            saveAttendanceToStorage();
+        } else {
+            console.warn('Date row not found:', dateStr);
+        }
+    } catch (e) {
+        console.error('Error removing student date:', e);
+        alert('Error removing date. Please try again.');
+    }
 };
 
 window.clearStudent = function(student) {
@@ -221,7 +383,95 @@ window.toggleInputs = function(dateId) {
         if (hoursInput) hoursInput.value = '';
         if (topicInput) topicInput.value = '';
     }
+    // Save attendance to localStorage when status changes
+    saveAttendanceToStorage();
 };
+
+// Save all attendance data to localStorage for student access
+function saveAttendanceToStorage() {
+    try {
+        const attendanceData = {};
+        students.forEach(student => {
+            const studentId = student.replace(/\s+/g, '_');
+            const tbody = document.getElementById(`tbody_${studentId}`);
+            if (!tbody) return;
+            
+            const records = [];
+            [...tbody.querySelectorAll('tr')].forEach(tr => {
+                try {
+                    const dateStr = tr.dataset.date;
+                    if (!dateStr) return;
+                    
+                    const dateId = `${studentId}_${dateStr}`;
+                    const present = document.getElementById('present_' + dateId)?.value || 'absent';
+                    const hours = document.getElementById('hours_' + dateId)?.value || '';
+                    const topic = document.getElementById('topic_' + dateId)?.value || '';
+                    
+                    records.push({
+                        date: dateStr,
+                        present: present,
+                        hours: present === 'present' ? hours : '',
+                        topic: present === 'present' ? topic : ''
+                    });
+                } catch (e) {
+                    console.error('Error processing attendance record:', e);
+                }
+            });
+            if (records.length > 0) {
+                attendanceData[student] = records;
+            }
+        });
+        localStorage.setItem('studentAttendance', JSON.stringify(attendanceData));
+    } catch (e) {
+        console.error('Error saving attendance to storage:', e);
+        // Don't show alert as this runs frequently
+    }
+}
+
+// Load attendance data from localStorage on page load
+function loadAttendanceFromStorage() {
+    try {
+        const attendanceData = JSON.parse(localStorage.getItem('studentAttendance') || '{}');
+        students.forEach(student => {
+            const studentId = student.replace(/\s+/g, '_');
+            const tbody = document.getElementById(`tbody_${studentId}`);
+            if (!tbody || !attendanceData[student]) return;
+            
+            attendanceData[student].forEach(record => {
+                // Check if date already exists
+                if ([...tbody.querySelectorAll('tr')].some(tr => tr.dataset.date === record.date)) {
+                    return;
+                }
+                
+                const dateId = `${studentId}_${record.date}`;
+                const tr = document.createElement('tr');
+                tr.dataset.date = record.date;
+                tr.innerHTML = `
+                    <td>${new Date(record.date).toLocaleDateString()}</td>
+                    <td>
+                        <select class="present-select" id="present_${dateId}" onchange="toggleInputs('${dateId}')">
+                            <option value="present" ${record.present === 'present' ? 'selected' : ''}>Present</option>
+                            <option value="absent" ${record.present === 'absent' ? 'selected' : ''}>Absent</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" min="0" step="0.25" class="hours-input" id="hours_${dateId}" placeholder="Hours" value="${record.hours || ''}">
+                    </td>
+                    <td>
+                        <input type="text" class="topic-input" id="topic_${dateId}" placeholder="Topic" value="${record.topic || ''}">
+                    </td>
+                    <td>
+                        <button type="button" class="attendance-btn clear-btn" onclick="removeStudentDate('${student}','${record.date}')">Remove</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+                toggleInputs(dateId);
+            });
+        });
+    } catch (e) {
+        console.error('Error loading attendance:', e);
+    }
+}
 
 function saveAndDownload() {
     let total = 0, attended = 0, absent = 0;

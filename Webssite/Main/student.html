@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - SHOBS Academy</title>
+    <link href="https://fonts.googleapis.com/css?family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: radial-gradient(circle at 60% 40%, #a98c7c 0%, #222 100%);
+            color: #222;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #222;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            height: 100px;
+            border-bottom: 3px solid #1bc9c9;
+        }
+        .logo-box {
+            background: #e5d3ce;
+            color: #222;
+            width: 120px;
+            height: 90px;
+            margin: 10px 0 10px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logo-icon {
+            font-size: 2rem;
+        }
+        .logo-text {
+            font-size: 1.1rem;
+            font-family: 'Times New Roman', serif;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .navbar-right {
+            margin-left: auto;
+            display: flex;
+            gap: 24px;
+        }
+        .navbar-btn {
+            background: #1bc9c9;
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: background 0.2s, color 0.2s;
+        }
+        .navbar-btn:hover {
+            background: #fff;
+            color: #222;
+        }
+        .main-content {
+            max-width: 1100px;
+            margin: 40px auto 0 auto;
+            background: rgba(255,255,255,0.97);
+            border-radius: 10px;
+            box-shadow: 0 0 16px rgba(0,0,0,0.08);
+            padding: 40px 32px;
+        }
+        .student-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            color: #1bc9c9;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .student-section {
+            margin-bottom: 36px;
+        }
+        .student-section-title {
+            font-size: 1.3rem;
+            color: #222;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .student-card-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+        }
+        .student-card {
+            background: #e5d3ce;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 24px 20px;
+            min-width: 220px;
+            max-width: 320px;
+            flex: 1 1 220px;
+            color: #222;
+        }
+        .student-card-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .student-card-desc {
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        .student-card-btn {
+            background: #1bc9c9;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: background 0.2s, color 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .student-card-btn:hover {
+            background: #222;
+            color: #fff;
+        }
+        .student-name-input {
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .student-name-input input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            border: 1.5px solid #1bc9c9;
+            font-size: 1rem;
+        }
+        .student-name-input button {
+            width: 100%;
+            padding: 0.7rem;
+            background: #1bc9c9;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .student-name-input button:hover {
+            background: #222;
+        }
+        @media (max-width: 900px) {
+            .main-content {
+                padding: 24px 8px;
+            }
+            .student-card-list {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                height: auto;
+                padding: 10px 0;
+            }
+            .logo-box {
+                margin: 0 0 10px 0;
+                width: 90px;
+                height: 60px;
+            }
+            .navbar-right {
+                flex-direction: column;
+                gap: 8px;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo-box" onclick="goHome()">
+            <div class="logo-icon">&#127891;</div>
+            <div class="logo-text">SHOBS<br>ACADEMY</div>
+        </div>
+        <div class="navbar-right">
+            <button class="navbar-btn" onclick="goHome()">Home</button>
+            <button class="navbar-btn" onclick="goDashboard()">Dashboard</button>
+            <button class="navbar-btn" onclick="goAttendance()">My Attendance</button>
+            <button class="navbar-btn" onclick="goZoomLinks()">Zoom Links</button>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="student-title" id="welcomeTitle">Welcome, Student!</div>
+        
+        <div id="nameInputSection" class="student-section">
+            <div class="student-name-input">
+                <h3 style="font-family:'Pacifico',cursive;color:#1bc9c9;margin-bottom:12px;">Student Login</h3>
+                <input type="text" id="studentNameInput" placeholder="Enter your name" autofocus />
+                <input type="password" id="studentPasswordInput" placeholder="Password (optional)" style="margin-top:12px;" />
+                <div id="studentLoginError" style="color:#e57373;font-size:0.9rem;margin-top:8px;display:none;"></div>
+                <button onclick="setStudentName()" style="margin-top:12px;">Login</button>
+                <div style="margin-top:12px;font-size:0.9rem;color:#888;">
+                    <p>Don't have an account? Contact your teacher to register.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboardSection" class="student-section" style="display:none;">
+            <div class="student-section-title">Your Dashboard</div>
+            <div class="student-card-list">
+                <div class="student-card">
+                    <div class="student-card-title">My Attendance</div>
+                    <div class="student-card-desc">View your attendance records and statistics.</div>
+                    <a class="student-card-btn" href="#" onclick="goAttendance(); return false;">View Attendance</a>
+                </div>
+                <div class="student-card">
+                    <div class="student-card-title">Zoom Meeting Links</div>
+                    <div class="student-card-desc">Access your Zoom meeting links for classes.</div>
+                    <a class="student-card-btn" href="#" onclick="goZoomLinks(); return false;">View Zoom Links</a>
+                </div>
+                <div class="student-card">
+                    <div class="student-card-title">Assignments</div>
+                    <div class="student-card-desc">View and submit your assignments.</div>
+                    <a class="student-card-btn" href="#" onclick="goAssignments(); return false;">View Assignments</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="student-section">
+            <div class="student-section-title">Announcements</div>
+            <ul>
+                <li>Welcome to the SHOBS Academy Student Portal!</li>
+                <li>Check your attendance regularly to stay updated.</li>
+                <li>New features will be added soon. Stay tuned.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function goHome() {
+            window.location.href = 'home.html';
+        }
+        function goDashboard() {
+            window.location.href = 'student.html';
+        }
+        function goAttendance() {
+            const studentName = localStorage.getItem('currentStudent') || 'Student';
+            window.location.href = `Student_website/index.html?student=${encodeURIComponent(studentName)}#attendance`;
+        }
+        function goZoomLinks() {
+            const studentName = localStorage.getItem('currentStudent') || 'Student';
+            window.location.href = `Student_website/index.html?student=${encodeURIComponent(studentName)}#zoom`;
+        }
+        function goAssignments() {
+            const studentName = localStorage.getItem('currentStudent') || 'Student';
+            window.location.href = `Student_website/index.html?student=${encodeURIComponent(studentName)}#assignments`;
+        }
+
+        // Check if student name is set
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const studentName = urlParams.get('student') || localStorage.getItem('currentStudent');
+            
+            if (studentName) {
+                localStorage.setItem('currentStudent', studentName);
+                showDashboard(studentName);
+            } else {
+                const savedName = localStorage.getItem('currentStudent');
+                if (savedName) {
+                    showDashboard(savedName);
+                } else {
+                    document.getElementById('nameInputSection').style.display = 'block';
+                    document.getElementById('dashboardSection').style.display = 'none';
+                }
+            }
+        };
+
+        function setStudentName() {
+            const nameInput = document.getElementById('studentNameInput');
+            const passwordInput = document.getElementById('studentPasswordInput');
+            const errorDiv = document.getElementById('studentLoginError');
+            const name = nameInput.value.trim();
+            const password = passwordInput.value;
+            
+            errorDiv.style.display = 'none';
+            
+            if (!name) {
+                errorDiv.textContent = 'Please enter your name.';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Check if student account exists
+            const students = JSON.parse(localStorage.getItem('students') || '{}');
+            
+            if (students[name]) {
+                // Account exists, check password
+                if (password && students[name].password !== password) {
+                    errorDiv.textContent = 'Invalid password.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+            } else {
+                // New student - create account if password provided
+                if (password) {
+                    if (password.length < 4) {
+                        errorDiv.textContent = 'Password must be at least 4 characters.';
+                        errorDiv.style.display = 'block';
+                        return;
+                    }
+                    students[name] = { password, createdAt: new Date().toISOString() };
+                    localStorage.setItem('students', JSON.stringify(students));
+                } else {
+                    // No password - allow guest access
+                    if (!confirm('No account found. Continue as guest?')) {
+                        return;
+                    }
+                }
+            }
+            
+            localStorage.setItem('currentStudent', name);
+            showDashboard(name);
+        }
+
+        function showDashboard(name) {
+            document.getElementById('welcomeTitle').textContent = `Welcome, ${name}!`;
+            document.getElementById('nameInputSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+

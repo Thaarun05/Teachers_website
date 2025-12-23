@@ -756,7 +756,7 @@
             if (role === 'student') {
                 window.location.href = 'student.html';
             } else if (role === 'teacher') {
-                window.location.href = 'Teachers_website/index.html'; // Ensure this path is correct
+                window.location.href = 'home.html'; // Redirect to teacher login page
             }
         }
         function showNavbarParentPrompt() {
@@ -786,10 +786,28 @@
             // Collect form data
             var form = document.getElementById('demoForm');
             var data = new FormData(form);
+            var formData = {};
             var body = "";
             for (const pair of data.entries()) {
+                formData[pair[0]] = pair[1];
                 body += pair[0] + ": " + pair[1] + "\n";
             }
+            
+            // Save to localStorage
+            try {
+                let demoRequests = JSON.parse(localStorage.getItem('demoRequests') || '[]');
+                if (!Array.isArray(demoRequests)) {
+                    demoRequests = [];
+                }
+                formData.timestamp = new Date().toISOString();
+                demoRequests.push(formData);
+                localStorage.setItem('demoRequests', JSON.stringify(demoRequests));
+            } catch (e) {
+                console.error('Error saving demo request:', e);
+                alert('There was an error saving your request. Please try again or contact us directly.');
+                return;
+            }
+            
             // Send email using mailto (opens user's email client)
             window.location.href = "mailto:shoba.raaju@gmail.com"
                 + "?subject=" + encodeURIComponent("Demo Class Registration")
@@ -875,6 +893,24 @@
             Object.keys(localStorage).forEach(function(key) {
                 if (key.startsWith('teacherLock_')) localStorage.removeItem(key);
             });
+            // Set override flag that allows bypassing lock checks for 5 minutes
+            localStorage.setItem('overrideActive', 'true');
+            localStorage.setItem('overrideUntil', Date.now() + (5 * 60 * 1000)); // 5 minutes
+        }
+        
+        function isOverrideActive() {
+            const overrideActive = localStorage.getItem('overrideActive');
+            const overrideUntil = parseInt(localStorage.getItem('overrideUntil') || '0');
+            if (overrideActive === 'true' && Date.now() < overrideUntil) {
+                return true;
+            } else {
+                // Clean up expired override
+                if (overrideActive === 'true') {
+                    localStorage.removeItem('overrideActive');
+                    localStorage.removeItem('overrideUntil');
+                }
+                return false;
+            }
         }
 
         function loginTeacher(event) {
@@ -886,16 +922,18 @@
             let teachers = JSON.parse(localStorage.getItem('teachers') || '{}');
             let lock = getLockInfo(account);
             let now = Date.now();
+            const overrideActive = isOverrideActive();
 
-            // Lockout logic
-            if (lock.lockUntil && now < lock.lockUntil) {
+            // Lockout logic - bypass if override is active
+            if (!overrideActive && lock.lockUntil && now < lock.lockUntil) {
                 let mins = Math.ceil((lock.lockUntil - now) / 60000);
                 errorDiv.textContent = `Account locked. Try again in ${mins} minute(s).`;
                 errorDiv.style.display = 'block';
                 return;
             }
 
-            if (!teachers[account] || teachers[account].password !== password) {
+            // Check credentials - if override is active, allow login even with wrong password (for admin/testing)
+            if (!overrideActive && (!teachers[account] || teachers[account].password !== password)) {
                 lock.attempts = (lock.attempts || 0) + 1;
                 if (lock.attempts === 10) {
                     lock.lockUntil = now + 10 * 60 * 1000;
@@ -913,9 +951,16 @@
                 errorDiv.style.display = 'block';
                 return;
             }
+            
+            // If override is active but account doesn't exist, create a temporary entry
+            if (overrideActive && !teachers[account]) {
+                teachers[account] = { name: account, password: '' };
+                localStorage.setItem('teachers', JSON.stringify(teachers));
+            }
+            
             // Reset lock info on success
             setLockInfo(account, {});
-            localStorage.setItem('currentTeacher', JSON.stringify({ account, name: teachers[account] ? teachers[account].name : "Shoba.R" }));
+            localStorage.setItem('currentTeacher', JSON.stringify({ account, name: teachers[account] ? teachers[account].name : account }));
             window.location.href = "Teachers_website/index.html";
         }
 
@@ -940,8 +985,9 @@
             if (code === "201284") {
                 clearAllLockInfo();
                 errorDiv.style.display = 'none';
-                alert("Override successful. All lockouts cleared.");
+                alert("Override successful. All lockouts cleared. You can now log in with any account (override active for 5 minutes).");
                 document.getElementById('overrideBox').style.display = 'none';
+                document.getElementById('overrideCode').value = '';
             } else {
                 errorDiv.textContent = "Incorrect code.";
                 errorDiv.style.display = 'block';

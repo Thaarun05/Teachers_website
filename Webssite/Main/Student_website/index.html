@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - SHOBS Academy</title>
+    <link href="https://fonts.googleapis.com/css?family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../Styling/Student_website/index.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: radial-gradient(circle at 60% 40%, #a98c7c 0%, #222 100%);
+            color: #222;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #222;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            height: 100px;
+            border-bottom: 3px solid #1bc9c9;
+        }
+        .logo-box {
+            background: #e5d3ce;
+            color: #222;
+            width: 120px;
+            height: 90px;
+            margin: 10px 0 10px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logo-icon {
+            font-size: 2rem;
+        }
+        .logo-text {
+            font-size: 1.1rem;
+            font-family: 'Times New Roman', serif;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .navbar-right {
+            margin-left: auto;
+            display: flex;
+            gap: 24px;
+        }
+        .navbar-btn {
+            background: #1bc9c9;
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: background 0.2s, color 0.2s;
+        }
+        .navbar-btn:hover {
+            background: #fff;
+            color: #222;
+        }
+        .main-content {
+            max-width: 1100px;
+            margin: 40px auto 0 auto;
+            background: rgba(255,255,255,0.97);
+            border-radius: 10px;
+            box-shadow: 0 0 16px rgba(0,0,0,0.08);
+            padding: 40px 32px;
+        }
+        .student-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            color: #1bc9c9;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .section {
+            margin-bottom: 36px;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            color: #222;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .attendance-table th,
+        .attendance-table td {
+            border: 1px solid #e5d3ce;
+            padding: 12px;
+            text-align: left;
+        }
+        .attendance-table th {
+            background: #e5d3ce;
+            font-weight: bold;
+        }
+        .zoom-card {
+            background: #e5d3ce;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .zoom-card-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .zoom-link {
+            color: #1bc9c9;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .zoom-link:hover {
+            text-decoration: underline;
+        }
+        .no-data {
+            text-align: center;
+            color: #a98c7c;
+            padding: 40px;
+            font-style: italic;
+        }
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                height: auto;
+                padding: 10px 0;
+            }
+            .logo-box {
+                margin: 0 0 10px 0;
+                width: 90px;
+                height: 60px;
+            }
+            .navbar-right {
+                flex-direction: column;
+                gap: 8px;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo-box" onclick="goHome()">
+            <div class="logo-icon">&#127891;</div>
+            <div class="logo-text">SHOBS<br>ACADEMY</div>
+        </div>
+        <div class="navbar-right">
+            <button class="navbar-btn" onclick="goHome()">Home</button>
+            <button class="navbar-btn" onclick="goDashboard()">Dashboard</button>
+            <button class="navbar-btn" onclick="showAttendance()">My Attendance</button>
+            <button class="navbar-btn" onclick="showZoomLinks()">Zoom Links</button>
+            <button class="navbar-btn" onclick="showAssignments()">Assignments</button>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="student-title" id="welcomeTitle">Student Portal</div>
+
+        <!-- Attendance Section -->
+        <div id="attendanceSection" class="section">
+            <div class="section-title">My Attendance</div>
+            <div id="attendanceContent">
+                <div class="no-data">No attendance data available. Your teacher will update your attendance records.</div>
+            </div>
+        </div>
+
+        <!-- Zoom Links Section -->
+        <div id="zoomSection" class="section">
+            <div class="section-title">My Zoom Meeting Links</div>
+            <div id="zoomContent">
+                <div class="no-data">No Zoom links found. Please contact your teacher for meeting links.</div>
+            </div>
+        </div>
+
+        <!-- Assignments Section -->
+        <div id="assignmentsSection" class="section">
+            <div class="section-title">My Assignments</div>
+            <div id="assignmentsContent">
+                <div class="no-data">No assignments available. Your teacher will post assignments here.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../Teachers_website/zoom_links_data.js"></script>
+    <script>
+        function goHome() {
+            window.location.href = '../home.html';
+        }
+        function goDashboard() {
+            window.location.href = 'student.html';
+        }
+        function showAttendance() {
+            document.getElementById('attendanceSection').scrollIntoView({ behavior: 'smooth' });
+            loadAttendance();
+        }
+        function showZoomLinks() {
+            document.getElementById('zoomSection').scrollIntoView({ behavior: 'smooth' });
+            loadZoomLinks();
+        }
+        function showAssignments() {
+            document.getElementById('assignmentsSection').scrollIntoView({ behavior: 'smooth' });
+            loadAssignments();
+        }
+        
+        // Load assignments for student
+        function loadAssignments() {
+            const studentName = getStudentName();
+            const assignmentsContent = document.getElementById('assignmentsContent');
+            
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                const studentAssignments = assignmentsData[studentName] || [];
+                
+                if (studentAssignments.length === 0) {
+                    assignmentsContent.innerHTML = `
+                        <div class="no-data">
+                            <p>No assignments found for <strong>${studentName}</strong>.</p>
+                            <p>Your teacher will post assignments here when available.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort by due date (soonest first)
+                const sortedAssignments = [...studentAssignments].sort((a, b) => {
+                    const dateA = new Date(a.dueDate || '9999-12-31');
+                    const dateB = new Date(b.dueDate || '9999-12-31');
+                    return dateA - dateB;
+                });
+                
+                let assignmentsHTML = '';
+                sortedAssignments.forEach((assignment, index) => {
+                    const dueDate = assignment.dueDate ? new Date(assignment.dueDate).toLocaleDateString() : 'No due date';
+                    const isOverdue = assignment.dueDate && new Date(assignment.dueDate) < new Date() && assignment.status !== 'submitted';
+                    const statusColor = assignment.status === 'submitted' ? '#1bc9c9' : 
+                                       isOverdue ? '#e57373' : '#a98c7c';
+                    
+                    const assignmentType = assignment.type || 'text';
+                    const typeLabel = assignmentType === 'file' ? '📄 File Download' : 
+                                     assignmentType === 'both' ? '📝 Text + 📄 File' : 
+                                     '📝 Online Worksheet';
+                    const hasFile = assignment.file && assignment.file.data;
+                    
+                    assignmentsHTML += `
+                        <div class="zoom-card" style="margin-bottom:16px;">
+                            <div class="zoom-card-title">${assignment.title || 'Assignment ' + (index + 1)}</div>
+                            <div style="margin-bottom:6px;font-size:0.9rem;color:#888;">${typeLabel}</div>
+                            <div style="margin-bottom:8px;"><strong>Subject:</strong> ${assignment.subject || 'N/A'}</div>
+                            <div style="margin-bottom:8px;"><strong>Due Date:</strong> <span style="color:${isOverdue ? '#e57373' : '#222'};">${dueDate}</span></div>
+                            <div style="margin-bottom:8px;"><strong>Status:</strong> <span style="color:${statusColor};font-weight:bold;">${assignment.status || 'pending'}</span></div>
+                            ${assignment.description ? `<div style="margin-bottom:12px;padding:12px;background:#f5f5f5;border-radius:4px;">${assignment.description}</div>` : ''}
+                            ${hasFile ? `
+                                <div style="margin-bottom:12px;">
+                                    <strong>📄 Assignment File:</strong> 
+                                    <button onclick="downloadAssignment('${studentName.replace(/'/g, "\\'")}', ${index})" style="background:#1bc9c9;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:bold;margin-left:8px;">
+                                        Download
+                                    </button>
+                                    <span style="font-size:0.85rem;color:#888;margin-left:8px;">${assignment.fileName || assignment.file.name || 'file'}</span>
+                                </div>
+                            ` : ''}
+                            ${assignment.status !== 'submitted' ? `
+                                <div style="margin-top:12px;padding:12px;background:#f5f5f5;border-radius:4px;">
+                                    <strong>Submit Your Work:</strong>
+                                    <input type="file" id="submissionFile_${index}" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.txt" style="margin:8px 0;width:100%;padding:6px;border:1px solid #1bc9c9;border-radius:4px;">
+                                    <small style="color:#888;display:block;margin-bottom:8px;">Upload your completed assignment (PDF, DOC, images, or text files). Max 10MB.</small>
+                                    <button onclick="submitAssignment('${studentName.replace(/'/g, "\\'")}', ${index})" style="background:#1bc9c9;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:bold;">
+                                        Submit Assignment
+                                    </button>
+                                </div>
+                            ` : `
+                                <div style="margin-top:12px;padding:12px;background:#d4edda;border-radius:4px;">
+                                    <div style="color:#155724;font-weight:bold;margin-bottom:8px;">✓ Submitted on ${assignment.submittedAt ? new Date(assignment.submittedAt).toLocaleDateString() : 'Unknown date'}</div>
+                                    ${assignment.submissionFile ? `
+                                        <div style="margin-top:8px;">
+                                            <strong>Your Submission:</strong> 
+                                            <button onclick="downloadSubmission('${studentName.replace(/'/g, "\\'")}', ${index})" style="background:#1bc9c9;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-weight:bold;margin-left:8px;">
+                                                Download My Submission
+                                            </button>
+                                            <span style="font-size:0.85rem;color:#888;margin-left:8px;">${assignment.submissionFileName || 'file'}</span>
+                                        </div>
+                                    ` : '<div style="color:#888;font-size:0.9rem;">No file was uploaded with this submission.</div>'}
+                                </div>
+                            `}
+                        </div>
+                    `;
+                });
+                
+                assignmentsContent.innerHTML = assignmentsHTML;
+            } catch (e) {
+                console.error('Error loading assignments:', e);
+                assignmentsContent.innerHTML = `
+                    <div class="no-data">
+                        <p>Error loading assignments. Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function downloadAssignment(studentName, assignmentIndex) {
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                const assignment = assignmentsData[studentName] && assignmentsData[studentName][assignmentIndex];
+                
+                if (!assignment || !assignment.file || !assignment.file.data) {
+                    alert('Assignment file not found.');
+                    return;
+                }
+
+                const fileName = assignment.fileName || assignment.file.name || 'assignment.pdf';
+                const link = document.createElement('a');
+                link.href = assignment.file.data;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.error('Error downloading assignment:', e);
+                alert('Error downloading file. Please try again.');
+            }
+        }
+
+        function submitAssignment(studentName, assignmentIndex) {
+            try {
+                const fileInput = document.getElementById(`submissionFile_${assignmentIndex}`);
+                const file = fileInput ? fileInput.files[0] : null;
+                
+                // Check if file is provided
+                if (!file) {
+                    if (!confirm('No file selected. Submit without a file attachment?')) {
+                        return;
+                    }
+                } else {
+                    // Check file size (10MB limit)
+                    if (file.size > 10 * 1024 * 1024) {
+                        alert('File size exceeds 10MB limit. Please choose a smaller file.');
+                        return;
+                    }
+                }
+                
+                if (!confirm('Submit this assignment? You will not be able to change it after submission.')) {
+                    return;
+                }
+                
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                if (!assignmentsData[studentName] || !assignmentsData[studentName][assignmentIndex]) {
+                    alert('Assignment not found.');
+                    return;
+                }
+                
+                const assignment = assignmentsData[studentName][assignmentIndex];
+                
+                // If file is provided, read and store it
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        assignment.submissionFile = {
+                            name: file.name,
+                            type: file.type,
+                            size: file.size,
+                            data: e.target.result // Base64 encoded
+                        };
+                        assignment.submissionFileName = file.name;
+                        assignment.status = 'submitted';
+                        assignment.submittedAt = new Date().toISOString();
+                        localStorage.setItem('studentAssignments', JSON.stringify(assignmentsData));
+                        loadAssignments();
+                        alert('Assignment submitted successfully!');
+                    };
+                    reader.onerror = function() {
+                        alert('Error reading file. Please try again.');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    // Submit without file
+                    assignment.status = 'submitted';
+                    assignment.submittedAt = new Date().toISOString();
+                    localStorage.setItem('studentAssignments', JSON.stringify(assignmentsData));
+                    loadAssignments();
+                    alert('Assignment submitted successfully!');
+                }
+            } catch (e) {
+                alert('Error submitting assignment. Please try again.');
+                console.error(e);
+            }
+        }
+        
+        function downloadSubmission(studentName, assignmentIndex) {
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                const assignment = assignmentsData[studentName] && assignmentsData[studentName][assignmentIndex];
+                
+                if (!assignment || !assignment.submissionFile || !assignment.submissionFile.data) {
+                    alert('Submission file not found.');
+                    return;
+                }
+
+                const fileName = assignment.submissionFileName || assignment.submissionFile.name || 'submission.pdf';
+                const link = document.createElement('a');
+                link.href = assignment.submissionFile.data;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.error('Error downloading submission:', e);
+                alert('Error downloading file. Please try again.');
+            }
+        }
+
+        // Get student name from URL or localStorage
+        function getStudentName() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('student') || localStorage.getItem('currentStudent') || 'Student';
+        }
+
+        // Load attendance data from localStorage
+        function loadAttendance() {
+            const studentName = getStudentName();
+            document.getElementById('welcomeTitle').textContent = `${studentName}'s Portal`;
+            
+            const attendanceContent = document.getElementById('attendanceContent');
+            
+            try {
+                const attendanceData = JSON.parse(localStorage.getItem('studentAttendance') || '{}');
+                const studentRecords = attendanceData[studentName] || [];
+                
+                if (studentRecords.length === 0) {
+                    attendanceContent.innerHTML = `
+                        <div class="no-data">
+                            <p>No attendance records found for <strong>${studentName}</strong>.</p>
+                            <p>Your teacher will update your attendance records.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Calculate statistics
+                let total = studentRecords.length;
+                let attended = studentRecords.filter(r => r.present === 'present').length;
+                let absent = total - attended;
+                let percent = total ? Math.round((attended / total) * 100) : 0;
+                let totalHours = studentRecords
+                    .filter(r => r.present === 'present' && r.hours)
+                    .reduce((sum, r) => sum + parseFloat(r.hours || 0), 0);
+                
+                // Build table
+                let tableHTML = `
+                    <div style="margin-bottom:24px;background:#e5d3ce;padding:20px;border-radius:8px;">
+                        <h3 style="font-family:'Pacifico',cursive;color:#1bc9c9;margin-bottom:12px;">Attendance Summary</h3>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:16px;">
+                            <div><strong>Total Classes:</strong> ${total}</div>
+                            <div><strong>Attended:</strong> ${attended}</div>
+                            <div><strong>Absent:</strong> ${absent}</div>
+                            <div><strong>Attendance:</strong> ${percent}%</div>
+                            <div><strong>Total Hours:</strong> ${totalHours.toFixed(2)}</div>
+                        </div>
+                    </div>
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Hours</th>
+                                <th>Topic</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                // Sort by date (newest first)
+                const sortedRecords = [...studentRecords].sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                sortedRecords.forEach(record => {
+                    const dateObj = new Date(record.date);
+                    tableHTML += `
+                        <tr>
+                            <td>${dateObj.toLocaleDateString()}</td>
+                            <td style="color:${record.present === 'present' ? '#1bc9c9' : '#e57373'};font-weight:bold;">
+                                ${record.present === 'present' ? '✓ Present' : '✗ Absent'}
+                            </td>
+                            <td>${record.hours || '-'}</td>
+                            <td>${record.topic || '-'}</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `
+                        </tbody>
+                    </table>
+                `;
+                
+                attendanceContent.innerHTML = tableHTML;
+            } catch (e) {
+                console.error('Error loading attendance:', e);
+                attendanceContent.innerHTML = `
+                    <div class="no-data">
+                        <p>Error loading attendance data. Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Zoom links based on student name
+        function loadZoomLinks() {
+            const studentName = getStudentName();
+            const zoomContent = document.getElementById('zoomContent');
+            
+            // Load zoom links data script if not already loaded
+            if (typeof findZoomLinkForStudent === 'undefined') {
+                const script = document.createElement('script');
+                script.src = '../Teachers_website/zoom_links_data.js';
+                script.onload = function() {
+                    displayZoomLink(studentName, zoomContent);
+                };
+                script.onerror = function() {
+                    zoomContent.innerHTML = `
+                        <div class="no-data">
+                            <p>Error loading Zoom links. Please contact your teacher.</p>
+                        </div>
+                    `;
+                };
+                document.head.appendChild(script);
+            } else {
+                displayZoomLink(studentName, zoomContent);
+            }
+        }
+        
+        function displayZoomLink(studentName, zoomContent) {
+            const zoomData = findZoomLinkForStudent(studentName);
+            
+            if (zoomData) {
+                zoomContent.innerHTML = `
+                    <div class="zoom-card">
+                        <div class="zoom-card-title">Your Zoom Meeting - ${zoomData.topic}</div>
+                        <div style="margin-bottom:8px;"><strong>Meeting ID:</strong> ${zoomData.meetingId}</div>
+                        <div style="margin-bottom:12px;"><strong>Passcode:</strong> ${zoomData.passcode}</div>
+                        <a href="${zoomData.link}" target="_blank" class="zoom-link">Join Zoom Meeting →</a>
+                    </div>
+                `;
+            } else {
+                zoomContent.innerHTML = `
+                    <div class="no-data">
+                        <p>No Zoom link found for: <strong>${studentName}</strong></p>
+                        <p>Please contact your teacher for your meeting link.</p>
+                        <p style="margin-top:12px;font-size:0.9rem;color:#888;">Make sure your name matches exactly as registered with your teacher.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Check URL hash to show specific section
+        window.onload = function() {
+            const studentName = getStudentName();
+            document.getElementById('welcomeTitle').textContent = `${studentName}'s Portal`;
+            
+            const hash = window.location.hash;
+            if (hash === '#attendance') {
+                loadAttendance();
+            } else if (hash === '#zoom') {
+                loadZoomLinks();
+            } else if (hash === '#assignments') {
+                loadAssignments();
+            } else {
+                // Load all by default
+                loadAttendance();
+                loadZoomLinks();
+                loadAssignments();
+            }
+        };
+    </script>
+</body>
+</html>
+

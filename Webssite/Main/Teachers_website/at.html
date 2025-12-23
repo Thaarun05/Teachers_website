@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance - SHOBS Academy</title>
+    <link href="https://fonts.googleapis.com/css?family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="at.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo-box" onclick="goHome()">
+            <div class="logo-icon">&#127891;</div>
+            <div class="logo-text">SHOBS<br>ACADEMY</div>
+        </div>
+        <div class="navbar-right">
+            <button class="navbar-btn" onclick="goHome()">Home</button>
+            <button class="navbar-btn" onclick="goDashboard()">Dashboard</button>
+            <button class="navbar-btn" onclick="goZoom()">Zoom Links</button>
+            <button class="navbar-btn" onclick="goProfile()">Profile</button>
+            <button class="navbar-btn" onclick="goDemoRequests()">Demo Requests</button>
+        </div>
+    </div>
+    <div class="attendance-main-content">
+        <div id="loadingIndicator" style="text-align:center;padding:20px;color:#1bc9c9;font-family:'Pacifico',cursive;">Loading attendance system...</div>
+        <div id="studentsAttendanceContainer"></div>
+        <div id="attendanceSummary" style="position:relative;display:none;"></div>
+    </div>
+    <script>
+        // Navigation functions
+        function goHome() { window.location.href = '../home.html'; }
+        function goDashboard() { window.location.href = 'index.html'; }
+        function goZoom() { window.location.href = 'zoom.html'; }
+        function goProfile() { window.location.href = 'profile.html'; }
+        function goDemoRequests() { window.location.href = 'demo_requests.html'; }
+    </script>
+    <script src="at.js"></script>
+    <script>
+        // Verify script loaded
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                const container = document.getElementById('studentsAttendanceContainer');
+                const loadingIndicator = document.getElementById('loadingIndicator');
+                
+                if (!container) {
+                    console.error('ERROR: studentsAttendanceContainer not found!');
+                    if (loadingIndicator) {
+                        loadingIndicator.innerHTML = '<div style="color:#e57373;padding:20px;">Error: Page failed to load. Please refresh or check browser console (F12).</div>';
+                    }
+                    return;
+                }
+                
+                // Check if content was rendered
+                if (container.children.length === 0) {
+                    console.error('ERROR: No student cards rendered!');
+                    if (typeof students === 'undefined') {
+                        if (loadingIndicator) {
+                            loadingIndicator.innerHTML = '<div style="color:#e57373;padding:20px;">Error: JavaScript file (at.js) failed to load. Check browser console (F12) for details.</div>';
+                        }
+                    } else {
+                        console.log('Students array exists, but renderStudentAttendanceTables may have failed');
+                        // Try to render manually
+                        if (typeof renderStudentAttendanceTables === 'function') {
+                            renderStudentAttendanceTables();
+                        }
+                    }
+                } else {
+                    // Success - hide loading indicator
+                    if (loadingIndicator) {
+                        loadingIndicator.style.display = 'none';
+                    }
+                    console.log('Attendance page loaded successfully with', container.children.length, 'student cards');
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
+

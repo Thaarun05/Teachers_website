@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignments Management - SHOBS Academy</title>
+    <link href="https://fonts.googleapis.com/css?family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: radial-gradient(circle at 60% 40%, #a98c7c 0%, #222 100%);
+            color: #222;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: #222;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            height: 100px;
+            border-bottom: 3px solid #1bc9c9;
+        }
+        .logo-box {
+            background: #e5d3ce;
+            color: #222;
+            width: 120px;
+            height: 90px;
+            margin: 10px 0 10px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .logo-icon {
+            font-size: 2rem;
+        }
+        .logo-text {
+            font-size: 1.1rem;
+            font-family: 'Times New Roman', serif;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .navbar-right {
+            margin-left: auto;
+            display: flex;
+            gap: 24px;
+        }
+        .navbar-btn {
+            background: #1bc9c9;
+            color: #fff;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: background 0.2s, color 0.2s;
+        }
+        .navbar-btn:hover {
+            background: #fff;
+            color: #222;
+        }
+        .main-content {
+            max-width: 1200px;
+            margin: 40px auto 0 auto;
+            background: rgba(255,255,255,0.97);
+            border-radius: 10px;
+            box-shadow: 0 0 16px rgba(0,0,0,0.08);
+            padding: 40px 32px;
+        }
+        .page-title {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.2rem;
+            color: #1bc9c9;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        .add-assignment-form {
+            background: #e5d3ce;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.1rem;
+            color: #222;
+            margin-bottom: 6px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1.5px solid #1bc9c9;
+            font-size: 1rem;
+            background: #fff;
+            color: #222;
+            font-family: sans-serif;
+        }
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .form-group select {
+            cursor: pointer;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border: 2px solid #1bc9c9;
+            outline: none;
+        }
+        .btn {
+            background: linear-gradient(90deg, #1bc9c9 70%, #a98c7c 100%);
+            color: #fff;
+            border: none;
+            padding: 0.7rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Pacifico', cursive;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(27,201,201,0.08);
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: linear-gradient(90deg, #1bc9c9 40%, #222 100%);
+        }
+        .btn-danger {
+            background: #e57373;
+        }
+        .btn-danger:hover {
+            background: #c62828;
+        }
+        .assignments-list {
+            margin-top: 32px;
+        }
+        .assignment-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #1bc9c9;
+        }
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .assignment-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1bc9c9;
+            font-family: 'Pacifico', cursive;
+        }
+        .assignment-meta {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .assignment-meta-item {
+            font-size: 0.95rem;
+        }
+        .assignment-meta-item strong {
+            color: #a98c7c;
+        }
+        .assignment-description {
+            margin-bottom: 12px;
+            color: #555;
+            line-height: 1.6;
+        }
+        .assignment-students {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5d3ce;
+        }
+        .student-tag {
+            display: inline-block;
+            background: #e5d3ce;
+            padding: 4px 12px;
+            border-radius: 12px;
+            margin: 4px;
+            font-size: 0.9rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-submitted {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-overdue {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .no-assignments {
+            text-align: center;
+            padding: 40px;
+            color: #a98c7c;
+            font-style: italic;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                height: auto;
+                padding: 10px 0;
+            }
+            .logo-box {
+                margin: 0 0 10px 0;
+                width: 90px;
+                height: 60px;
+            }
+            .navbar-right {
+                flex-direction: column;
+                gap: 8px;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo-box" onclick="goDashboard()">
+            <div class="logo-icon">&#127891;</div>
+            <div class="logo-text">SHOBS<br>ACADEMY</div>
+        </div>
+        <div class="navbar-right">
+            <button class="navbar-btn" onclick="goDashboard()">Dashboard</button>
+            <button class="navbar-btn" onclick="goAttendance()">Attendance</button>
+            <button class="navbar-btn" onclick="goZoom()">Zoom Links</button>
+            <button class="navbar-btn" onclick="goProfile()">Profile</button>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="page-title">Assignments Management</div>
+        
+        <div class="add-assignment-form">
+            <h3 style="font-family:'Pacifico',cursive;color:#1bc9c9;margin-bottom:18px;">Create New Assignment</h3>
+            <div id="formMessage"></div>
+            <form id="assignmentForm" onsubmit="createAssignment(event)">
+                <div class="form-group">
+                    <label for="assignmentTitle">Assignment Title *</label>
+                    <input type="text" id="assignmentTitle" required placeholder="e.g., Math Homework Chapter 5">
+                </div>
+                <div class="form-group">
+                    <label for="assignmentSubject">Subject *</label>
+                    <input type="text" id="assignmentSubject" required placeholder="e.g., Mathematics">
+                </div>
+                <div class="form-group">
+                    <label for="assignmentType">Assignment Type *</label>
+                    <select id="assignmentType" required onchange="toggleAssignmentType()">
+                        <option value="text">Text/Online Worksheet</option>
+                        <option value="file">File Upload (PDF/Document)</option>
+                        <option value="both">Both (Text + File)</option>
+                    </select>
+                </div>
+                <div class="form-group" id="descriptionGroup">
+                    <label for="assignmentDescription">Description / Instructions *</label>
+                    <textarea id="assignmentDescription" placeholder="Assignment details and instructions" required></textarea>
+                </div>
+                <div class="form-group" id="fileGroup" style="display:none;">
+                    <label for="assignmentFile">Upload Assignment File (PDF, DOC, DOCX, Images) *</label>
+                    <input type="file" id="assignmentFile" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif" onchange="handleFileUpload(event)">
+                    <div id="fileInfo" style="margin-top:8px;font-size:0.9rem;color:#888;"></div>
+                    <small style="color:#888;font-size:0.85rem;">Max file size: 10MB. File will be stored for students to download.</small>
+                </div>
+                <div class="form-group">
+                    <label for="assignmentDueDate">Due Date *</label>
+                    <input type="date" id="assignmentDueDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="assignmentStudents">Assign To Students *</label>
+                    <select id="assignmentStudents" multiple required style="min-height:120px;">
+                        <option value="Anant">Anant</option>
+                        <option value="Ayaan Year 1">Ayaan Year 1</option>
+                        <option value="Aayansh">Aayansh</option>
+                        <option value="Arya">Arya</option>
+                        <option value="Devasish">Devasish</option>
+                        <option value="Diya">Diya</option>
+                        <option value="Vaibav">Vaibav</option>
+                        <option value="Janani">Janani</option>
+                        <option value="Joseph">Joseph</option>
+                        <option value="Anshu">Anshu</option>
+                        <option value="Manish">Manish</option>
+                        <option value="Sadhana">Sadhana</option>
+                        <option value="Megavarshini">Megavarshini</option>
+                        <option value="Melina">Melina</option>
+                        <option value="NIhal">NIhal</option>
+                        <option value="Ropp">Ropp</option>
+                        <option value="Naaz">Naaz</option>
+                        <option value="Rabbzaad">Rabbzaad</option>
+                        <option value="Rachna">Rachna</option>
+                        <option value="Samyukta">Samyukta</option>
+                        <option value="Samreen">Samreen</option>
+                        <option value="Sana">Sana</option>
+                        <option value="Sehaj">Sehaj</option>
+                        <option value="Shaehveer">Shaehveer</option>
+                        <option value="Zea">Zea</option>
+                    </select>
+                    <small style="color:#888;font-size:0.85rem;">Hold Ctrl/Cmd to select multiple students</small>
+                </div>
+                <button type="submit" class="btn">Create Assignment</button>
+            </form>
+        </div>
+
+        <div class="assignments-list">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+                <h3 style="font-family:'Pacifico',cursive;color:#1bc9c9;margin:0;">All Assignments</h3>
+                <button class="btn" onclick="toggleView()" id="viewToggle" style="padding:0.5rem 1rem;font-size:0.9rem;">View Submissions</button>
+            </div>
+            <div id="assignmentsContainer">
+                <div class="no-assignments">No assignments created yet. Create your first assignment above.</div>
+            </div>
+        </div>
+
+        <div id="submissionsSection" class="assignments-list" style="display:none;margin-top:32px;">
+            <h3 style="font-family:'Pacifico',cursive;color:#1bc9c9;margin-bottom:18px;">Student Submissions</h3>
+            <div id="submissionsContainer">
+                <div class="no-assignments">No submissions yet.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const students = [
+            "Anant", "Ayaan Year 1", "Aayansh", "Ayaan- Y zero", "Dhriti", "Arya", "Devasish", "Diya", "Vaibav",
+            "Ishaan", "Ishaq", "Janani", "Joseph", "Anshu", "Manish", "Sadhana", "Megavarshini", "Melina",
+            "NIhal", "Ropp", "Naaz", "Rabbzaad", "Rachna", "Samyukta", "Samreen", "Sana", "Sehaj", "Shaehveer",
+            "Zea", "Myra", "Guradesh", "Gurumehar", "Gurneer", "Gurseerath"
+        ];
+
+        function goDashboard() { window.location.href = 'index.html'; }
+        function goAttendance() { window.location.href = 'at.html'; }
+        function goZoom() { window.location.href = 'zoom.html'; }
+        function goProfile() { window.location.href = 'profile.html'; }
+
+        let uploadedFileData = null;
+        let uploadedFileName = null;
+
+        function toggleAssignmentType() {
+            const type = document.getElementById('assignmentType').value;
+            const descriptionGroup = document.getElementById('descriptionGroup');
+            const fileGroup = document.getElementById('fileGroup');
+            const descriptionInput = document.getElementById('assignmentDescription');
+            const fileInput = document.getElementById('assignmentFile');
+
+            if (type === 'text') {
+                descriptionGroup.style.display = 'block';
+                fileGroup.style.display = 'none';
+                descriptionInput.required = true;
+                fileInput.required = false;
+                uploadedFileData = null;
+                uploadedFileName = null;
+            } else if (type === 'file') {
+                descriptionGroup.style.display = 'none';
+                fileGroup.style.display = 'block';
+                descriptionInput.required = false;
+                fileInput.required = true;
+            } else { // both
+                descriptionGroup.style.display = 'block';
+                fileGroup.style.display = 'block';
+                descriptionInput.required = true;
+                fileInput.required = true;
+            }
+            updateFileInfo();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) {
+                uploadedFileData = null;
+                uploadedFileName = null;
+                updateFileInfo();
+                return;
+            }
+
+            // Check file size (10MB limit)
+            if (file.size > 10 * 1024 * 1024) {
+                showMessage('File size exceeds 10MB limit. Please choose a smaller file.', true);
+                event.target.value = '';
+                uploadedFileData = null;
+                uploadedFileName = null;
+                updateFileInfo();
+                return;
+            }
+
+            uploadedFileName = file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedFileData = {
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    data: e.target.result // Base64 encoded
+                };
+                updateFileInfo();
+            };
+            reader.onerror = function() {
+                showMessage('Error reading file. Please try again.', true);
+                uploadedFileData = null;
+                uploadedFileName = null;
+                updateFileInfo();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateFileInfo() {
+            const fileInfo = document.getElementById('fileInfo');
+            if (uploadedFileData) {
+                const sizeMB = (uploadedFileData.size / (1024 * 1024)).toFixed(2);
+                fileInfo.innerHTML = `<span style="color:#1bc9c9;">✓ File ready: ${uploadedFileName} (${sizeMB} MB)</span>`;
+            } else {
+                fileInfo.innerHTML = '';
+            }
+        }
+
+        function showMessage(message, isError = false) {
+            const messageDiv = document.getElementById('formMessage');
+            messageDiv.className = isError ? 'error-message' : 'success-message';
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function createAssignment(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('assignmentTitle').value.trim();
+            const subject = document.getElementById('assignmentSubject').value.trim();
+            const type = document.getElementById('assignmentType').value;
+            const description = document.getElementById('assignmentDescription').value.trim();
+            const dueDate = document.getElementById('assignmentDueDate').value;
+            const selectedStudents = Array.from(document.getElementById('assignmentStudents').selectedOptions)
+                .map(option => option.value);
+
+            // Validation
+            if (!title || !subject || !dueDate || selectedStudents.length === 0) {
+                showMessage('Please fill in all required fields and select at least one student.', true);
+                return;
+            }
+
+            if (type === 'file' && !uploadedFileData) {
+                showMessage('Please upload an assignment file.', true);
+                return;
+            }
+
+            if ((type === 'text' || type === 'both') && !description) {
+                showMessage('Please provide assignment description/instructions.', true);
+                return;
+            }
+
+            try {
+                let assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                
+                const assignment = {
+                    title,
+                    subject,
+                    type,
+                    description: type === 'file' ? '' : description,
+                    dueDate,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                };
+
+                // Add file data if uploaded
+                if (uploadedFileData && (type === 'file' || type === 'both')) {
+                    assignment.file = uploadedFileData;
+                    assignment.fileName = uploadedFileName;
+                }
+
+                selectedStudents.forEach(student => {
+                    if (!assignmentsData[student]) {
+                        assignmentsData[student] = [];
+                    }
+                    assignmentsData[student].push({...assignment});
+                });
+
+                localStorage.setItem('studentAssignments', JSON.stringify(assignmentsData));
+                
+                showMessage('Assignment created successfully!');
+                document.getElementById('assignmentForm').reset();
+                uploadedFileData = null;
+                uploadedFileName = null;
+                updateFileInfo();
+                toggleAssignmentType();
+                loadAssignments();
+            } catch (e) {
+                console.error('Error creating assignment:', e);
+                if (e.name === 'QuotaExceededError') {
+                    showMessage('Storage limit exceeded. File may be too large. Please use a smaller file or contact support.', true);
+                } else {
+                    showMessage('Error creating assignment. Please try again.', true);
+                }
+            }
+        }
+
+        function loadAssignments() {
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                const container = document.getElementById('assignmentsContainer');
+                
+                // Collect all assignments with student info
+                const allAssignments = [];
+                Object.keys(assignmentsData).forEach(student => {
+                    assignmentsData[student].forEach((assignment, index) => {
+                        allAssignments.push({
+                            ...assignment,
+                            student,
+                            index,
+                            isOverdue: assignment.dueDate && new Date(assignment.dueDate) < new Date() && assignment.status !== 'submitted'
+                        });
+                    });
+                });
+
+                if (allAssignments.length === 0) {
+                    container.innerHTML = '<div class="no-assignments">No assignments created yet. Create your first assignment above.</div>';
+                    return;
+                }
+
+                // Sort by creation date (newest first)
+                allAssignments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+                // Group by assignment title
+                const grouped = {};
+                allAssignments.forEach(ass => {
+                    const key = `${ass.title}_${ass.dueDate}`;
+                    if (!grouped[key]) {
+                        grouped[key] = {
+                            title: ass.title,
+                            subject: ass.subject,
+                            description: ass.description,
+                            type: ass.type,
+                            dueDate: ass.dueDate,
+                            createdAt: ass.createdAt,
+                            students: []
+                        };
+                    }
+                    grouped[key].students.push({
+                        name: ass.student,
+                        status: ass.status,
+                        isOverdue: ass.isOverdue,
+                        studentIndex: ass.index,
+                        file: ass.file,
+                        fileName: ass.fileName
+                    });
+                });
+
+                let html = '';
+                Object.values(grouped).forEach(assignment => {
+                    const dueDateObj = new Date(assignment.dueDate);
+                    const isOverdue = dueDateObj < new Date();
+                    const hasFile = assignment.students[0] && assignment.students[0].file;
+                    const assignmentType = assignment.students[0]?.type || 'text';
+                    const typeLabel = assignmentType === 'file' ? '📄 File Download' : 
+                                     assignmentType === 'both' ? '📝 Text + 📄 File' : 
+                                     '📝 Online Worksheet';
+                    
+                    html += `
+                        <div class="assignment-card">
+                            <div class="assignment-header">
+                                <div>
+                                    <div class="assignment-title">${assignment.title}</div>
+                                    <div style="font-size:0.9rem;color:#888;margin-top:4px;">${typeLabel}</div>
+                                </div>
+                                <button class="btn btn-danger" onclick="deleteAssignment('${assignment.title.replace(/'/g, "\\'")}', '${assignment.dueDate}')" style="padding:0.5rem 1rem;font-size:0.9rem;">Delete</button>
+                            </div>
+                            <div class="assignment-meta">
+                                <div class="assignment-meta-item"><strong>Subject:</strong> ${assignment.subject}</div>
+                                <div class="assignment-meta-item"><strong>Due Date:</strong> ${dueDateObj.toLocaleDateString()}</div>
+                                <div class="assignment-meta-item"><strong>Assigned To:</strong> ${assignment.students.length} student(s)</div>
+                            </div>
+                            ${assignment.description ? `<div class="assignment-description">${assignment.description}</div>` : ''}
+                            ${hasFile ? `
+                                <div style="margin:12px 0;">
+                                    <strong>📄 Assignment File:</strong> 
+                                    <button onclick="downloadAssignmentFile('${assignment.title.replace(/'/g, "\\'")}', '${assignment.dueDate}')" class="btn" style="padding:0.5rem 1rem;font-size:0.9rem;margin-left:8px;">
+                                        Download File
+                                    </button>
+                                </div>
+                            ` : ''}
+                            <div class="assignment-students">
+                                <strong>Students:</strong><br>
+                                ${assignment.students.map(s => {
+                                    const statusClass = s.status === 'submitted' ? 'status-submitted' : 
+                                                       s.isOverdue ? 'status-overdue' : 'status-pending';
+                                    const statusText = s.status === 'submitted' ? 'Submitted' : 
+                                                      s.isOverdue ? 'Overdue' : 'Pending';
+                                    return `<span class="student-tag">${s.name} <span class="status-badge ${statusClass}">${statusText}</span></span>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            } catch (e) {
+                console.error('Error loading assignments:', e);
+                document.getElementById('assignmentsContainer').innerHTML = 
+                    '<div class="error-message">Error loading assignments. Please refresh the page.</div>';
+            }
+        }
+
+        function deleteAssignment(title, dueDate) {
+            if (!confirm('Are you sure you want to delete this assignment? This will remove it for all students.')) {
+                return;
+            }
+
+            try {
+                let assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                
+                Object.keys(assignmentsData).forEach(student => {
+                    assignmentsData[student] = assignmentsData[student].filter(ass => 
+                        !(ass.title === title && ass.dueDate === dueDate)
+                    );
+                });
+
+                localStorage.setItem('studentAssignments', JSON.stringify(assignmentsData));
+                loadAssignments();
+            } catch (e) {
+                console.error('Error deleting assignment:', e);
+                alert('Error deleting assignment. Please try again.');
+            }
+        }
+
+        function downloadAssignmentFile(title, dueDate) {
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                let fileData = null;
+                let fileName = null;
+
+                // Find the file in any student's assignments
+                for (const student in assignmentsData) {
+                    const assignment = assignmentsData[student].find(ass => 
+                        ass.title === title && ass.dueDate === dueDate && ass.file
+                    );
+                    if (assignment && assignment.file) {
+                        fileData = assignment.file.data;
+                        fileName = assignment.fileName || assignment.file.name || 'assignment.pdf';
+                        break;
+                    }
+                }
+
+                if (!fileData) {
+                    alert('File not found.');
+                    return;
+                }
+
+                // Create download link
+                const link = document.createElement('a');
+                link.href = fileData;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.error('Error downloading file:', e);
+                alert('Error downloading file. Please try again.');
+            }
+        }
+
+        function toggleView() {
+            const assignmentsSection = document.getElementById('assignmentsContainer').parentElement;
+            const submissionsSection = document.getElementById('submissionsSection');
+            const toggleBtn = document.getElementById('viewToggle');
+            
+            if (submissionsSection.style.display === 'none') {
+                submissionsSection.style.display = 'block';
+                assignmentsSection.style.display = 'none';
+                toggleBtn.textContent = 'View All Assignments';
+                loadSubmissions();
+            } else {
+                submissionsSection.style.display = 'none';
+                assignmentsSection.style.display = 'block';
+                toggleBtn.textContent = 'View Submissions';
+            }
+        }
+
+        function loadSubmissions() {
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                const container = document.getElementById('submissionsContainer');
+                
+                // Collect all submitted assignments and pending overdue assignments
+                const submissions = [];
+                Object.keys(assignmentsData).forEach(student => {
+                    assignmentsData[student].forEach((assignment, index) => {
+                        if (assignment.status === 'submitted') {
+                            submissions.push({
+                                ...assignment,
+                                student,
+                                index
+                            });
+                        } else if (assignment.dueDate && new Date(assignment.dueDate) < new Date()) {
+                            // Also show overdue assignments that haven't been submitted
+                            submissions.push({
+                                ...assignment,
+                                student,
+                                index,
+                                isOverdue: true
+                            });
+                        }
+                    });
+                });
+
+                if (submissions.length === 0) {
+                    container.innerHTML = '<div class="no-assignments">No submissions yet. Students will appear here when they submit assignments.</div>';
+                    return;
+                }
+                
+                // Separate submitted and overdue
+                const submitted = submissions.filter(s => s.status === 'submitted');
+                const overdue = submissions.filter(s => s.isOverdue && s.status !== 'submitted');
+
+                // Sort submitted by submission date (newest first)
+                submitted.sort((a, b) => {
+                    const dateA = new Date(a.submittedAt || a.createdAt);
+                    const dateB = new Date(b.submittedAt || b.createdAt);
+                    return dateB - dateA;
+                });
+                
+                // Sort overdue by due date (most overdue first)
+                overdue.sort((a, b) => {
+                    const dateA = new Date(a.dueDate);
+                    const dateB = new Date(b.dueDate);
+                    return dateA - dateB;
+                });
+
+                let html = '';
+                
+                // Show submitted assignments
+                if (submitted.length > 0) {
+                    html += '<h4 style="font-family:\'Pacifico\',cursive;color:#1bc9c9;margin:24px 0 12px 0;">Submitted Assignments</h4>';
+                    submitted.forEach(sub => {
+                    const submittedDate = sub.submittedAt ? new Date(sub.submittedAt).toLocaleDateString() : 'Unknown';
+                    const submittedTime = sub.submittedAt ? new Date(sub.submittedAt).toLocaleTimeString() : '';
+                    const dueDate = sub.dueDate ? new Date(sub.dueDate).toLocaleDateString() : 'No due date';
+                    const dueDateObj = sub.dueDate ? new Date(sub.dueDate) : null;
+                    const submittedDateObj = sub.submittedAt ? new Date(sub.submittedAt) : null;
+                    const isOverdue = dueDateObj && submittedDateObj && submittedDateObj > dueDateObj;
+                    const isPending = !submittedDateObj && dueDateObj && dueDateObj < new Date();
+                    
+                    html += `
+                        <div class="assignment-card">
+                            <div class="assignment-header">
+                                <div>
+                                    <div class="assignment-title">${sub.title}</div>
+                                    <div style="font-size:0.9rem;color:#888;margin-top:4px;">Submitted by: <strong>${sub.student}</strong></div>
+                                </div>
+                                <span class="status-badge status-submitted">✓ Submitted</span>
+                            </div>
+                            <div class="assignment-meta">
+                                <div class="assignment-meta-item"><strong>Subject:</strong> ${sub.subject || 'N/A'}</div>
+                                <div class="assignment-meta-item"><strong>Due Date:</strong> ${dueDate}</div>
+                                <div class="assignment-meta-item"><strong>Submitted:</strong> ${submittedDate} ${submittedTime ? 'at ' + submittedTime : ''}</div>
+                                ${isOverdue ? '<div class="assignment-meta-item" style="color:#e57373;"><strong>⚠️ Late Submission</strong></div>' : ''}
+                                ${isPending ? '<div class="assignment-meta-item" style="color:#e57373;"><strong>⚠️ Overdue (Not Submitted)</strong></div>' : ''}
+                            </div>
+                            ${sub.description ? `<div class="assignment-description"><strong>Assignment Instructions:</strong><br>${sub.description}</div>` : ''}
+                            ${sub.file ? `
+                                <div style="margin:12px 0;padding:12px;background:#f5f5f5;border-radius:4px;">
+                                    <strong>📄 Original Assignment File:</strong> 
+                                    <button onclick="downloadAssignmentFile('${sub.title.replace(/'/g, "\\'")}', '${sub.dueDate}')" class="btn" style="padding:0.5rem 1rem;font-size:0.9rem;margin-left:8px;">
+                                        Download Assignment
+                                    </button>
+                                    <span style="font-size:0.85rem;color:#888;margin-left:8px;">${sub.fileName || sub.file.name || 'file'}</span>
+                                </div>
+                            ` : ''}
+                            ${sub.submissionFile ? `
+                                <div style="margin:12px 0;padding:12px;background:#d4edda;border-radius:4px;border-left:4px solid #1bc9c9;">
+                                    <strong>📤 Student Submission File:</strong> 
+                                    <button onclick="downloadStudentSubmission('${sub.student.replace(/'/g, "\\'")}', ${sub.index})" class="btn" style="padding:0.5rem 1rem;font-size:0.9rem;margin-left:8px;background:#1bc9c9;">
+                                        Download Submission
+                                    </button>
+                                    <span style="font-size:0.85rem;color:#888;margin-left:8px;">${sub.submissionFileName || sub.submissionFile.name || 'submission'}</span>
+                                    <span style="font-size:0.85rem;color:#888;margin-left:12px;">(${(sub.submissionFile.size / 1024).toFixed(2)} KB)</span>
+                                </div>
+                            ` : `
+                                <div style="margin:12px 0;padding:12px;background:#fff3cd;border-radius:4px;">
+                                    <strong>⚠️ No file uploaded:</strong> Student marked this as submitted but did not upload a file.
+                                </div>
+                            `}
+                        </div>
+                    `;
+                    });
+                }
+                
+                // Show overdue assignments
+                if (overdue.length > 0) {
+                    html += '<h4 style="font-family:\'Pacifico\',cursive;color:#e57373;margin:24px 0 12px 0;">⚠️ Overdue Assignments (Not Submitted)</h4>';
+                    overdue.forEach(sub => {
+                        const dueDate = sub.dueDate ? new Date(sub.dueDate).toLocaleDateString() : 'No due date';
+                        const daysOverdue = Math.floor((new Date() - new Date(sub.dueDate)) / (1000 * 60 * 60 * 24));
+                        
+                        html += `
+                            <div class="assignment-card" style="border-left-color:#e57373;">
+                                <div class="assignment-header">
+                                    <div>
+                                        <div class="assignment-title">${sub.title}</div>
+                                        <div style="font-size:0.9rem;color:#888;margin-top:4px;">Assigned to: <strong>${sub.student}</strong></div>
+                                    </div>
+                                    <span class="status-badge status-overdue">⚠️ Overdue</span>
+                                </div>
+                                <div class="assignment-meta">
+                                    <div class="assignment-meta-item"><strong>Subject:</strong> ${sub.subject || 'N/A'}</div>
+                                    <div class="assignment-meta-item"><strong>Due Date:</strong> ${dueDate}</div>
+                                    <div class="assignment-meta-item" style="color:#e57373;"><strong>Days Overdue:</strong> ${daysOverdue} day(s)</div>
+                                </div>
+                                ${sub.description ? `<div class="assignment-description"><strong>Assignment Instructions:</strong><br>${sub.description}</div>` : ''}
+                                ${sub.file ? `
+                                    <div style="margin:12px 0;padding:12px;background:#f5f5f5;border-radius:4px;">
+                                        <strong>📄 Assignment File:</strong> 
+                                        <button onclick="downloadAssignmentFile('${sub.title.replace(/'/g, "\\'")}', '${sub.dueDate}')" class="btn" style="padding:0.5rem 1rem;font-size:0.9rem;margin-left:8px;">
+                                            Download Assignment
+                                        </button>
+                                        <span style="font-size:0.85rem;color:#888;margin-left:8px;">${sub.fileName || sub.file.name || 'file'}</span>
+                                    </div>
+                                ` : ''}
+                                <div style="margin-top:12px;padding:12px;background:#fff3cd;border-radius:4px;">
+                                    <strong>Status:</strong> Student has not submitted this assignment yet.
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                container.innerHTML = html;
+            } catch (e) {
+                console.error('Error loading submissions:', e);
+                document.getElementById('submissionsContainer').innerHTML = 
+                    '<div class="error-message">Error loading submissions. Please refresh the page.</div>';
+            }
+        }
+
+        function downloadSubmissionFile(studentName, assignmentIndex) {
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                const assignment = assignmentsData[studentName] && assignmentsData[studentName][assignmentIndex];
+                
+                if (!assignment || !assignment.file || !assignment.file.data) {
+                    alert('File not found.');
+                    return;
+                }
+
+                const fileName = assignment.fileName || assignment.file.name || 'assignment.pdf';
+                const link = document.createElement('a');
+                link.href = assignment.file.data;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.error('Error downloading file:', e);
+                alert('Error downloading file. Please try again.');
+            }
+        }
+        
+        function downloadStudentSubmission(studentName, assignmentIndex) {
+            try {
+                const assignmentsData = JSON.parse(localStorage.getItem('studentAssignments') || '{}');
+                const assignment = assignmentsData[studentName] && assignmentsData[studentName][assignmentIndex];
+                
+                if (!assignment || !assignment.submissionFile || !assignment.submissionFile.data) {
+                    alert('Student submission file not found.');
+                    return;
+                }
+
+                const fileName = assignment.submissionFileName || assignment.submissionFile.name || 'submission.pdf';
+                const link = document.createElement('a');
+                link.href = assignment.submissionFile.data;
+                link.download = `${studentName}_${assignment.title || 'assignment'}_${fileName}`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.error('Error downloading student submission:', e);
+                alert('Error downloading submission. Please try again.');
+            }
+        }
+
+        // Load assignments on page load
+        window.onload = function() {
+            loadAssignments();
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('assignmentDueDate').setAttribute('min', today);
+            toggleAssignmentType();
+        };
+    </script>
+</body>
+</html>
+
